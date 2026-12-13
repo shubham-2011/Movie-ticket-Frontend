@@ -78,6 +78,7 @@
 
 .box.available { border: 1px solid var(--primary); }
 .box.selected { background: var(--primary); box-shadow: 0 0 10px var(--primary); }
+.box.held { background: #facc15; }
 .box.sold { background: #334155; }
 
 /* --- Screen Visualization --- */
@@ -92,7 +93,7 @@
   height: 40px;
   border-bottom: 5px solid var(--primary);
   border-radius: 50% / 0 0 100% 100%;
-  box-shadow: 0 20px 40px rgba(99, 102, 241, 0.25);
+  box-shadow: 0 10px 24px rgba(181, 31, 53, 0.18);
   margin-bottom: 15px;
 }
 
@@ -113,7 +114,7 @@
   overflow-x: auto;
   padding: 60px 40px;
   scrollbar-width: none;
-  background: radial-gradient(circle at top center, rgba(99, 102, 241, 0.05) 0%, transparent 70%);
+  background: transparent;
 }
 
 .seat-grid-wrapper::-webkit-scrollbar {
@@ -144,19 +145,6 @@
   display: flex;
   gap: 10px;
   align-items: center;
-}
-
-.seat-wrapper {
-  --middle: calc((var(--total-seats) - 1) / 2);
-  --diff: calc(var(--seat-index) - var(--middle));
-  /* Refined 'Smile' curve for a more professional feel */
-  --curve-y: calc(var(--diff) * var(--diff) * -0.35px);
-  /* Very subtle rotation */
-  --rotation: calc(var(--diff) * -0.5deg);
-  
-  transform: translateY(var(--curve-y)) rotate(var(--rotation));
-  transform-origin: center;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .seat {
@@ -198,13 +186,25 @@
   background: var(--primary) !important;
   border-color: var(--primary) !important;
   color: white !important;
-  box-shadow: 0 0 20px rgba(99, 102, 241, 0.6);
+  box-shadow: 0 0 12px rgba(181, 31, 53, 0.45);
   transform: scale(1.1);
   z-index: 2;
 }
 
 .seat.selected::before {
   background: rgba(255, 255, 255, 0.3);
+}
+
+.seat.held {
+  background: #facc15 !important;
+  border-color: #eab308 !important;
+  color: #422006 !important;
+  cursor: not-allowed;
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.35);
+}
+
+.seat.held::before {
+  background: #fde047;
 }
 
 .seat.sold {
@@ -280,10 +280,8 @@
   justify-content: space-between;
   align-items: center;
   border-radius: 24px;
-  background: rgba(15, 23, 42, 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #1b1919;
+  border: 1px solid var(--border-subtle);
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
   animation: slideUp 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -331,8 +329,4 @@
   .row-label { font-size: 12px; width: 20px; }
   .top-legend { gap: 15px; }
   .row { min-height: 80px; }
-  .seat-wrapper {
-    --curve-y: calc(var(--diff) * var(--diff) * -0.25px);
-    --rotation: calc(var(--diff) * -0.3deg);
-  }
 }

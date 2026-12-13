@@ -30,4 +30,8 @@ export class ShowtimeService {
   deleteShowtime(id: number): Observable<any> {
     return this.http.delete(`${this.apiUrl}/${id}`);
   }
+
+  getSeatStatus(id: number): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/${id}/seat-status`);
+  }
 }

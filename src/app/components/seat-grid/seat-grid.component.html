@@ -17,6 +17,7 @@
     <div class="top-legend">
       <div class="legend-item"><span class="box available"></span> Available</div>
       <div class="legend-item"><span class="box selected"></span> Selected</div>
+      <div class="legend-item"><span class="box held"></span> Locked</div>
       <div class="legend-item"><span class="box sold"></span> Sold</div>
     </div>
 
@@ -42,17 +43,16 @@
         <div class="row-label">{{ row }}</div>
         <div class="seats">
           <div 
-            *ngFor="let seat of seatsByRow[row]; let i = index; let total = count"
+            *ngFor="let seat of seatsByRow[row]"
             class="seat-wrapper"
             [ngClass]="(seat.seatType || '').toLowerCase()"
-            [style.--seat-index]="i"
-            [style.--total-seats]="total"
           >
             <div 
               class="seat"
               [ngClass]="{
                 'available': seat.status === 'available' && !isSelected(seat.id),
                 'selected': isSelected(seat.id),
+                'held': seat.status === 'held' && !isSelected(seat.id),
                 'sold': seat.status === 'sold'
               }"
               (click)="toggleSeat(seat)"

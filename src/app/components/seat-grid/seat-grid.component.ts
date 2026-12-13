@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ShowtimeService } from '../../services/showtime.service';
@@ -14,7 +14,7 @@ import { Showtime, Screen, Seat } from '../../models/models';
   templateUrl: './seat-grid.component.html',
   styleUrl: './seat-grid.component.css'
 })
-export class SeatGridComponent implements OnInit {
+export class SeatGridComponent implements OnInit, OnDestroy {
   showtimeId!: number;
   showtime?: Showtime;
   screen?: Screen;
@@ -22,6 +22,9 @@ export class SeatGridComponent implements OnInit {
   seatsByRow: { [key: string]: any[] } = {};
   selectedSeats: number[] = []; // Store seat IDs
   bookedSeatIds: number[] = [];
+  lockToken?: string;
+  private holdRefreshTimer?: ReturnType<typeof setInterval>;
+  private seatStatusTimer?: ReturnType<typeof setInterval>;
 
   constructor(
     private route: ActivatedRoute,
@@ -36,17 +39,26 @@ export class SeatGridComponent implements OnInit {
     this.route.params.subscribe(params => {
       this.showtimeId = +params['id'];
       this.loadData();
+      this.startTimers();
     });
+  }
+
+  ngOnDestroy(): void {
+    if (this.holdRefreshTimer) clearInterval(this.holdRefreshTimer);
+    if (this.seatStatusTimer) clearInterval(this.seatStatusTimer);
+    this.releaseCurrentHold();
   }
 
   loadData() {
     this.showtimeService.getShowtime(this.showtimeId).subscribe(show => {
       this.showtime = show;
-      this.bookedSeatIds = this.extractBookedSeats(show);
-      
-      this.screenService.getScreen(show.screenId).subscribe(screen => {
+      this.showtimeService.getSeatStatus(this.showtimeId).subscribe(statuses => {
+        this.bookedSeatIds = statuses.filter(s => s.status === 'Sold').map(s => s.id);
+        const heldSeatIds = statuses.filter(s => s.status === 'Held').map(s => s.id);
+        this.screenService.getScreen(show.screenId).subscribe(screen => {
         this.screen = screen;
-        this.organizeSeats(screen.seats || []);
+        this.organizeSeats(screen.seats || [], heldSeatIds);
+        });
       });
     });
   }
@@ -63,7 +75,7 @@ export class SeatGridComponent implements OnInit {
     return booked;
   }
 
-  organizeSeats(seats: Seat[]) {
+  organizeSeats(seats: Seat[], heldSeatIds: number[] = []) {
     this.seatsByRow = {};
     const categoryMap = new Map<string, { price: number, rows: Set<string> }>();
 
@@ -76,7 +88,11 @@ export class SeatGridComponent implements OnInit {
         id: seat.id,
         number: seat.number,
         type: seat.seatType,
-        status: this.bookedSeatIds.includes(seat.id) ? 'sold' : 'available',
+        status: this.bookedSeatIds.includes(seat.id)
+          ? 'sold'
+          : heldSeatIds.includes(seat.id)
+            ? 'held'
+            : 'available',
         price: seat.price
       });
 
@@ -116,7 +132,7 @@ export class SeatGridComponent implements OnInit {
   }
 
   toggleSeat(seat: any) {
-    if (seat.status === 'sold') return;
+    if ((seat.status === 'sold' || seat.status === 'held') && !this.isSelected(seat.id)) return;
 
     const index = this.selectedSeats.indexOf(seat.id);
     if (index > -1) {
@@ -124,6 +140,50 @@ export class SeatGridComponent implements OnInit {
     } else {
       this.selectedSeats.push(seat.id);
     }
+    this.syncSeatHold();
+  }
+
+  private startTimers(): void {
+    this.holdRefreshTimer = setInterval(() => {
+      if (this.lockToken) {
+        this.bookingService.refreshHold(this.lockToken).subscribe({
+          error: () => {
+            this.lockToken = undefined;
+            this.loadData();
+          }
+        });
+      }
+    }, 4 * 60 * 1000);
+
+    this.seatStatusTimer = setInterval(() => this.loadData(), 5000);
+  }
+
+  private syncSeatHold(): void {
+    if (this.selectedSeats.length === 0) {
+      this.releaseCurrentHold();
+      return;
+    }
+
+    this.bookingService.holdSeats(this.showtimeId, this.selectedSeats).subscribe({
+      next: hold => {
+        this.lockToken = hold.lockToken;
+      },
+      error: err => {
+        alert('Seat unavailable: ' + (err.error?.message || err.error || 'Please choose again.'));
+        this.selectedSeats = [];
+        this.lockToken = undefined;
+        this.loadData();
+      }
+    });
+  }
+
+  private releaseCurrentHold(): void {
+    if (!this.lockToken) return;
+    const token = this.lockToken;
+    this.lockToken = undefined;
+    this.bookingService.releaseHold(token).subscribe({
+      error: () => {}
+    });
   }
 
   isSelected(seatId: number) {
@@ -145,10 +205,10 @@ export class SeatGridComponent implements OnInit {
 
     const bookingData: CreateBookingDto = {
       showtimeId: this.showtimeId,
-      seatIds: this.selectedSeats
+      seatIds: this.selectedSeats,
+      lockToken: this.lockToken
     };
 
-    // Try to get ID from user.id or user.Id (fallback for C# serialization differences)
     const activeId = user.id || user.Id;
 
     if (user.role?.toLowerCase() === 'admin') {
@@ -160,6 +220,7 @@ export class SeatGridComponent implements OnInit {
     this.bookingService.createBooking(bookingData).subscribe({
       next: (res) => {
         alert('Booking Successful ✅');
+        this.lockToken = undefined;
         this.router.navigate(['/summary'], { queryParams: { id: res.id } });
       },
       error: (err) => {

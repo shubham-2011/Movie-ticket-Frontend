@@ -9,6 +9,13 @@ export interface CreateBookingDto {
   adminId?: number;
   showtimeId: number;
   seatIds: number[];
+  lockToken?: string;
+}
+
+export interface SeatHoldResponse {
+  lockToken: string;
+  expiresAt: string;
+  seatIds: number[];
 }
 
 export interface BillResponse {
@@ -57,5 +64,17 @@ export class BookingService {
 
   createBooking(bookingData: CreateBookingDto): Observable<any> {
     return this.http.post<any>(this.apiUrl, bookingData);
+  }
+
+  holdSeats(showtimeId: number, seatIds: number[]): Observable<SeatHoldResponse> {
+    return this.http.post<SeatHoldResponse>(`${this.apiUrl}/holds`, { showtimeId, seatIds });
+  }
+
+  refreshHold(lockToken: string): Observable<any> {
+    return this.http.post(`${this.apiUrl}/holds/${lockToken}/refresh`, {});
+  }
+
+  releaseHold(lockToken: string): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/holds/${lockToken}`);
   }
 }
