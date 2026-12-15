@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Movie-Ticket")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5a5beba2f2dbf412acc113c1b33d2e29be6e7a75")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3c62aec639a544d0845b02d0f197650f817c4655")]
 [assembly: System.Reflection.AssemblyProductAttribute("Movie-Ticket")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Movie-Ticket")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

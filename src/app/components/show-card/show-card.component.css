@@ -45,7 +45,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  background: rgba(255,255,255,0.1);
+  background: var(--surface-raised);
   padding: 10px 15px;
   border-radius: 10px;
   margin: 15px 0;
@@ -151,7 +151,7 @@
   width: 100%;
   height: 100%;
   background: rgba(0,0,0,0.8);
-  backdrop-filter: blur(8px);
+  backdrop-filter: none;
   z-index: 1000;
   display: flex;
   align-items: center;
@@ -316,7 +316,7 @@
 .btn-submit-premium {
   width: 100%;
   padding: 14px;
-  background: linear-gradient(90deg, #e50914, #ff4d4d);
+  background: var(--primary);
   border: none;
   border-radius: 12px;
   color: white;
@@ -328,9 +328,7 @@
 }
 
 .btn-submit-premium:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(229, 9, 20, 0.5);
-  filter: brightness(1.1);
+  background: var(--primary-hover);
 }
 
 .form-actions {
@@ -389,7 +387,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(45deg, #e50914, #ff4d4d);
+  background: var(--primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -456,13 +454,13 @@
 }
 
 .action-btn.edit {
-  color: #3b82f6;
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  color: #f0c4ca;
+  border: 1px solid rgba(181, 31, 53, 0.45);
 }
 
 .action-btn.edit:hover {
-  background: rgba(59, 130, 246, 0.1);
-  color: #60a5fa;
+  background: var(--primary-soft);
+  color: #fff;
 }
 
 .action-btn.delete {

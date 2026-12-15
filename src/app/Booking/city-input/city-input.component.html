@@ -1,38 +1,114 @@
-<h2>Location Form</h2>
+<section class="catalog-page admin-catalog">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">CATALOG</p>
+      <h1>Manage cities</h1>
+      <p class="page-description">Cities are shared by theaters and show listings.</p>
+    </div>
+  </header>
 
-<form (ngSubmit)="submit()">
-  <input type="text" [(ngModel)]="form.state" name="state" placeholder="State">
-  <input type="text" [(ngModel)]="form.city" name="city" placeholder="City">
-  <input type="text" [(ngModel)]="form.location" name="location" placeholder="Location">
+  <div class="city-layout">
+    <section class="panel city-form-panel" aria-labelledby="city-form-title">
+      <div class="panel-heading">
+        <div>
+          <h2 id="city-form-title">{{ editingId === null ? 'Add a city' : 'Edit city' }}</h2>
+          <p>Use one spelling for each city and state.</p>
+        </div>
+      </div>
 
-  <button type="submit">
-    {{ isEdit ? 'Update' : 'Add' }}
-  </button>
+      <form [formGroup]="cityForm" (ngSubmit)="submit()" novalidate>
+        <div class="field">
+          <label for="city-name">City</label>
+          <input id="city-name" type="text" formControlName="city" autocomplete="address-level2" placeholder="e.g. Pune">
+          <small class="field-error" *ngIf="cityForm.controls['city'].touched && cityForm.controls['city'].invalid">
+            Enter a city name (up to 100 characters).
+          </small>
+        </div>
 
-  <button type="button" (click)="reset()">Clear</button>
-</form>
+        <div class="field">
+          <label for="city-state">State or region</label>
+          <input id="city-state" type="text" formControlName="state" autocomplete="address-level1" placeholder="e.g. Maharashtra">
+          <small class="field-error" *ngIf="cityForm.controls['state'].touched && cityForm.controls['state'].invalid">
+            Enter a state or region (up to 100 characters).
+          </small>
+        </div>
 
-<hr>
+        <div class="field">
+          <label for="city-country">Country code</label>
+          <input id="city-country" type="text" formControlName="countryCode" maxlength="2" autocomplete="country">
+          <small class="field-hint">Two letters, such as IN.</small>
+          <small class="field-error" *ngIf="cityForm.controls['countryCode'].touched && cityForm.controls['countryCode'].invalid">
+            Enter a two-letter country code.
+          </small>
+        </div>
 
-<h2>Location List</h2>
+        <p class="form-message error" *ngIf="formError" role="alert">{{ formError }}</p>
 
-<table border="1">
-  <tr>
-    <th>ID</th>
-    <th>State</th>
-    <th>City</th>
-    <th>Location</th>
-    <th>Action</th>
-  </tr>
+        <div class="form-actions">
+          <button class="button-primary" type="submit" [disabled]="isSaving">
+            {{ isSaving ? 'Saving…' : editingId === null ? 'Add city' : 'Save changes' }}
+          </button>
+          <button class="button-secondary" type="button" (click)="clearForm()">
+            {{ editingId === null ? 'Clear' : 'Cancel edit' }}
+          </button>
+        </div>
+      </form>
+    </section>
 
-  <tr *ngFor="let item of locations">
-    <td>{{ item.id }}</td>
-    <td>{{ item.state }}</td>
-    <td>{{ item.city }}</td>
-    <td>{{ item.location }}</td>
-    <td>
-      <button (click)="edit(item)">Edit</button>
-      <button (click)="delete(item.id)">Delete</button>
-    </td>
-  </tr>
-</table>
+    <section class="panel city-list-panel" aria-labelledby="city-list-title">
+      <div class="panel-heading list-heading">
+        <div>
+          <h2 id="city-list-title">Cities</h2>
+          <p>{{ locations.length }} total</p>
+        </div>
+        <label class="search-field">
+          <span class="visually-hidden">Search cities</span>
+          <input type="search" [(ngModel)]="searchTerm" [ngModelOptions]="{ standalone: true }" placeholder="Search cities">
+        </label>
+      </div>
+
+      <div class="form-message error" *ngIf="loadError" role="alert">
+        <span>{{ loadError }}</span>
+        <button class="text-button" type="button" (click)="loadData()">Retry</button>
+      </div>
+      <p class="form-message error" *ngIf="formError && !loadError" role="alert">{{ formError }}</p>
+      <div class="loading-state" *ngIf="isLoading" role="status">Loading cities…</div>
+
+      <div class="table-scroll" *ngIf="!isLoading && !loadError && filteredLocations.length">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">City</th>
+              <th scope="col">State / region</th>
+              <th scope="col">Country</th>
+              <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let location of filteredLocations">
+              <td data-label="City">{{ location.city }}</td>
+              <td data-label="State / region">{{ location.state }}</td>
+              <td data-label="Country">{{ location.countryCode }}</td>
+              <td class="row-actions" data-label="Actions">
+                <ng-container *ngIf="confirmDeleteId !== location.id; else confirmDelete">
+                  <button class="text-button" type="button" (click)="edit(location)">Edit</button>
+                  <button class="text-button danger-button" type="button" (click)="requestDelete(location.id)">Delete</button>
+                </ng-container>
+                <ng-template #confirmDelete>
+                  <span class="confirm-label">Delete this city?</span>
+                  <button class="text-button danger-button" type="button" (click)="delete(location.id)">Confirm</button>
+                  <button class="text-button" type="button" (click)="cancelDelete()">Cancel</button>
+                </ng-template>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="empty-state" *ngIf="!isLoading && !loadError && !filteredLocations.length">
+        <h3>{{ searchTerm ? 'No matching cities' : 'No cities yet' }}</h3>
+        <p>{{ searchTerm ? 'Try another search.' : 'Add a city to start adding theaters.' }}</p>
+      </div>
+    </section>
+  </div>
+</section>

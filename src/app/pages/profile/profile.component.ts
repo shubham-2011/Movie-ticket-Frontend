@@ -91,6 +91,11 @@ export class ProfileComponent implements OnInit {
   }
 
   updatePassword() {
+    if (!this.passwordData.oldPassword) {
+      this.passwordError = 'Current password is required';
+      return;
+    }
+
     if (this.passwordData.newPassword !== this.passwordData.confirmPassword) {
       this.passwordError = 'New passwords do not match';
       return;
@@ -114,7 +119,8 @@ export class ProfileComponent implements OnInit {
 
     const updatePayload = {
       ...this.user,
-      password: this.passwordData.newPassword
+      oldPassword: this.passwordData.oldPassword,
+      newPassword: this.passwordData.newPassword
     };
 
     this.http.put(updateUrl, updatePayload).subscribe({

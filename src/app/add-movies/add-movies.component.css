@@ -7,7 +7,7 @@
 
 .glass {
   background: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(10px);
+  backdrop-filter: none;
   border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 20px;
   padding: 30px;
@@ -68,7 +68,7 @@ select {
 input:focus {
   border-color: var(--primary);
   outline: none;
-  box-shadow: 0 0 10px rgba(99, 102, 241, 0.2);
+  box-shadow: 0 0 0 3px var(--primary-soft);
 }
 
 .genre-input-wrapper {
@@ -103,8 +103,8 @@ input:focus {
 }
 
 .chip {
-  background: rgba(99, 102, 241, 0.2);
-  color: #c7d2fe;
+  background: var(--primary-soft);
+  color: #f0c4ca;
   padding: 5px 12px;
   border-radius: 20px;
   font-size: 12px;

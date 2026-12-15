@@ -1,96 +1,166 @@
-<div class="container">
+<section class="catalog-page admin-catalog">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">VENUE SETUP</p>
+      <h1>Manage screens</h1>
+      <p class="page-description">Each screen belongs to one theater. Seat setup stays linked to its capacity.</p>
+    </div>
+  </header>
 
-  <h2>🎬 Screen Management</h2>
-
-  <form [formGroup]="screenForm" (ngSubmit)="onSubmit()" class="form">
-
-    <div class="form-group">
-      <input type="text" formControlName="name" placeholder="Screen Name">
+  <section class="panel screen-form-panel" aria-labelledby="screen-form-title">
+    <div class="panel-heading">
+      <div>
+        <h2 id="screen-form-title">{{ isEditMode ? 'Edit screen' : 'Add a screen' }}</h2>
+        <p>Set the room name, format, theater, and planned capacity.</p>
+      </div>
     </div>
 
-    <div class="form-group">
-      <input type="number" formControlName="capacity" placeholder="Capacity">
+    <p class="form-message info" *ngIf="!isLoadingTheaters && !theaters.length">
+      Add a theater before creating a screen.
+    </p>
+    <div class="form-message error" *ngIf="theaterLoadError" role="alert">
+      <span>{{ theaterLoadError }}</span>
+      <button class="text-button" type="button" (click)="loadTheaters()">Retry theaters</button>
+    </div>
+    <p class="form-message error" *ngIf="formError" role="alert">{{ formError }}</p>
+
+    <form [formGroup]="screenForm" (ngSubmit)="onSubmit()" novalidate>
+      <div class="screen-form-grid">
+        <div class="field">
+          <label for="screen-name">Screen name</label>
+          <input id="screen-name" type="text" formControlName="name" placeholder="e.g. Screen 1">
+          <small class="field-error" *ngIf="screenForm.controls['name'].touched && screenForm.controls['name'].invalid">
+            Enter a name (up to 100 characters).
+          </small>
+        </div>
+
+        <div class="field">
+          <label for="screen-theater">Theater</label>
+          <select id="screen-theater" formControlName="theaterId">
+            <option [ngValue]="null" disabled>Select a theater</option>
+            <option *ngFor="let theater of theaters" [ngValue]="theater.id">
+              {{ theater.name }} — {{ theater.location?.city }}, {{ theater.location?.state }}
+            </option>
+          </select>
+          <small class="field-error" *ngIf="screenForm.controls['theaterId'].touched && screenForm.controls['theaterId'].invalid">
+            Choose a theater.
+          </small>
+        </div>
+
+        <div class="field">
+          <label for="screen-format">Screen format</label>
+          <select id="screen-format" formControlName="screenType">
+            <option value="2D">2D</option>
+            <option value="3D">3D</option>
+            <option value="IMAX">IMAX</option>
+            <option value="4DX">4DX</option>
+            <option value="ScreenX">ScreenX</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="screen-capacity">Planned seat capacity</label>
+          <input id="screen-capacity" type="number" formControlName="capacity" min="1" step="1">
+          <small class="field-hint">This is the seat limit used by the current seat setup.</small>
+          <small class="field-error" *ngIf="screenForm.controls['capacity'].touched && screenForm.controls['capacity'].invalid">
+            Enter a positive whole number.
+          </small>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="button-primary" type="submit" [disabled]="isSaving || isLoadingTheaters || !theaters.length">
+          {{ isSaving ? 'Saving…' : isEditMode ? 'Save changes' : 'Add screen' }}
+        </button>
+        <button class="button-secondary" type="button" (click)="resetForm()">
+          {{ isEditMode ? 'Cancel edit' : 'Clear' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel screen-list-panel" aria-labelledby="screen-list-title">
+    <div class="panel-heading list-heading">
+      <div>
+        <h2 id="screen-list-title">Screens</h2>
+        <p>{{ screens.length }} total</p>
+      </div>
+      <label class="search-field">
+        <span class="visually-hidden">Search screens</span>
+        <input type="search" [(ngModel)]="searchTerm" [ngModelOptions]="{ standalone: true }" placeholder="Search screens">
+      </label>
     </div>
 
-    <div class="form-group">
-      <select formControlName="screenType">
-        <option value="2D">2D</option>
-        <option value="3D">3D</option>
-        <option value="IMAX">IMAX</option>
-        <option value="4DX">4DX</option>
-        <option value="ScreenX">ScreenX</option>
-      </select>
+    <div class="filter-grid">
+      <label class="field">
+        <span>State</span>
+        <select [(ngModel)]="filterState" [ngModelOptions]="{ standalone: true }" (ngModelChange)="onStateChange()">
+          <option value="">All states</option>
+          <option *ngFor="let state of uniqueStates" [value]="state">{{ state }}</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>City</span>
+        <select [(ngModel)]="filterCity" [ngModelOptions]="{ standalone: true }" (ngModelChange)="onCityChange()">
+          <option value="">All cities</option>
+          <option *ngFor="let city of availableCities" [value]="city">{{ city }}</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Theater</span>
+        <select [(ngModel)]="filterTheaterId" [ngModelOptions]="{ standalone: true }">
+          <option [ngValue]="null">All theaters</option>
+          <option *ngFor="let theater of availableTheaters" [ngValue]="theater.id">{{ theater.name }}</option>
+        </select>
+      </label>
     </div>
 
-    <div class="form-group">
-      <select formControlName="theaterId">
-        <option value="">Select Theater</option>
-        <option *ngFor="let t of theaters" [value]="t.id">
-          {{ t.name }}
-        </option>
-      </select>
+    <div class="form-message error" *ngIf="loadError" role="alert">
+      <span>{{ loadError }}</span>
+      <button class="text-button" type="button" (click)="loadScreens()">Retry</button>
+    </div>
+    <div class="loading-state" *ngIf="isLoadingScreens" role="status">Loading screens…</div>
+
+    <div class="table-scroll" *ngIf="!isLoadingScreens && !loadError && filteredScreens.length">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Screen</th>
+            <th scope="col">Theater</th>
+            <th scope="col">City</th>
+            <th scope="col">Format</th>
+            <th scope="col">Seat layout</th>
+            <th scope="col">Capacity</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let screen of filteredScreens">
+            <td data-label="Screen">{{ screen.name }}</td>
+            <td data-label="Theater">{{ screen.theaterName }}</td>
+            <td data-label="City">{{ screen.city }}, {{ screen.state }}</td>
+            <td data-label="Format"><span class="format-badge">{{ screen.screenType || '2D' }}</span></td>
+            <td data-label="Seat layout">Straight rows</td>
+            <td data-label="Capacity">{{ screen.capacity }}</td>
+            <td class="row-actions" data-label="Actions">
+              <ng-container *ngIf="confirmDeleteId !== screen.id; else confirmDelete">
+                <button class="text-button" type="button" (click)="editScreen(screen)">Edit</button>
+                <button class="text-button danger-button" type="button" (click)="requestDelete(screen.id)">Delete</button>
+              </ng-container>
+              <ng-template #confirmDelete>
+                <span class="confirm-label">Delete this screen?</span>
+                <button class="text-button danger-button" type="button" (click)="deleteScreen(screen.id)">Confirm</button>
+                <button class="text-button" type="button" (click)="cancelDelete()">Cancel</button>
+              </ng-template>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
 
-    <div class="btn-group">
-      <button type="submit" class="primary-btn">
-        {{ isEditMode ? 'Update' : 'Add' }}
-      </button>
-
-      <button type="button" class="secondary-btn" (click)="resetForm()">
-        Reset
-      </button>
+    <div class="empty-state" *ngIf="!isLoadingScreens && !loadError && !filteredScreens.length">
+      <h3>{{ searchTerm || filterState || filterCity || filterTheaterId ? 'No matching screens' : 'No screens yet' }}</h3>
+      <p>{{ screens.length ? 'Clear filters or try another search.' : 'Add a theater, then create its first screen.' }}</p>
     </div>
-
-  </form>
-
-  <hr>
-
-  <div class="filter-bar" style="margin-bottom: 20px; display: flex; justify-content: flex-end; gap: 10px;">
-    <!-- State Filter -->
-    <select [(ngModel)]="filterState" (change)="onStateChange()"
-      style="padding: 10px; border-radius: 8px; background: rgba(0,0,0,0.2); color: white; border: 1px solid rgba(255,255,255,0.2);">
-      <option value="">All States</option>
-      <option *ngFor="let state of uniqueStates" [value]="state">{{ state }}</option>
-    </select>
-
-    <!-- City Filter -->
-    <select [(ngModel)]="filterCity" (change)="onCityChange()" [disabled]="!filterState && availableCities.length === 0"
-      style="padding: 10px; border-radius: 8px; background: rgba(0,0,0,0.2); color: white; border: 1px solid rgba(255,255,255,0.2);">
-      <option value="">All Cities</option>
-      <option *ngFor="let city of availableCities" [value]="city">{{ city }}</option>
-    </select>
-
-    <!-- Theater Filter -->
-    <select [(ngModel)]="filterTheaterId" [disabled]="!filterCity && availableTheaters.length === 0"
-      style="padding: 10px; border-radius: 8px; background: rgba(0,0,0,0.2); color: white; border: 1px solid rgba(255,255,255,0.2);">
-      <option value="">All Theaters</option>
-      <option *ngFor="let t of availableTheaters" [value]="t.id">{{ t.name }}</option>
-    </select>
-  </div>
-
-  <table class="table">
-    <thead>
-      <tr>
-        <th>Name</th>
-        <th>Type</th>
-        <th>Capacity</th>
-        <th>Theater</th>
-        <th>Action</th>
-      </tr>
-    </thead>
-
-    <tbody>
-      <tr *ngFor="let s of filteredScreens">
-        <td>{{ s.name }}</td>
-        <td><span class="badge">{{ s.screenType || '2D' }}</span></td>
-        <td>{{ s.capacity }}</td>
-        <td>{{ s.theaterName }} ({{ s.city }})</td>
-        <td>
-          <button class="edit-btn" (click)="editScreen(s)">Edit</button>
-          <button class="delete-btn" (click)="deleteScreen(s.id)">Delete</button>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-
-</div>
+  </section>
+</section>

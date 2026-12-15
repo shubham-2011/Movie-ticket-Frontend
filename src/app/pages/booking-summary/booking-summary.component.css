@@ -5,7 +5,7 @@
   justify-content: center;
   min-height: 100vh;
   padding: 40px;
-  background: radial-gradient(circle at center, #1e293b, #0f172a);
+  background: var(--bg-dark);
 }
 
 .ticket {
@@ -152,7 +152,7 @@
   border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-.btn-print:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3); }
+.btn-print:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(181, 31, 53, 0.28); }
 
 @media print {
   .actions { display: none; }

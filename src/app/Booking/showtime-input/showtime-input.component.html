@@ -5,6 +5,7 @@
   </div>
 
   <div class="form-card">
+    <p class="form-error" *ngIf="formError" role="alert">{{ formError }}</p>
     <form [formGroup]="showtimeForm" (ngSubmit)="onSubmit()">
       <div class="form-grid">
         <div class="form-group">

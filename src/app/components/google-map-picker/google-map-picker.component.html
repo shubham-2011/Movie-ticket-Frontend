@@ -1,0 +1,30 @@
+<section class="map-picker" aria-label="Choose a map location">
+  <div class="map-search">
+    <label for="map-place-search">Find a place</label>
+    <div class="map-search-controls">
+      <input
+        id="map-place-search"
+        type="search"
+        [(ngModel)]="searchQuery"
+        [ngModelOptions]="{ standalone: true }"
+        (keyup.enter)="searchAddress()"
+        placeholder="Search an address or place">
+      <button type="button" (click)="searchAddress()" [disabled]="isSearching">
+        {{ isSearching ? 'Searching…' : 'Find on map' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="map-frame">
+    <div #mapHost class="map-canvas" aria-label="Interactive Google map"></div>
+    <div class="map-placeholder" *ngIf="isLoading || mapError" [attr.role]="mapError ? 'alert' : 'status'">
+      {{ mapError || 'Loading map…' }}
+    </div>
+  </div>
+
+  <p class="map-hint" *ngIf="!mapError && !actionMessage">Click the map or drag the pin to set the exact place.</p>
+  <p class="map-hint map-error" *ngIf="actionMessage" role="alert">{{ actionMessage }}</p>
+  <p class="map-coordinates" *ngIf="latitude != null && longitude != null">
+    Pin: {{ latitude | number:'1.5-5' }}, {{ longitude | number:'1.5-5' }}
+  </p>
+</section>

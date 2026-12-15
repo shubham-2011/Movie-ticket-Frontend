@@ -1,7 +1,8 @@
-<nav class="navbar glass-navbar">
-  <div class="logo" routerLink="/" style="cursor: pointer;">
-    🎬 <span class="brand">MovieZone</span>
-  </div>
+<nav class="site-navbar">
+  <a class="logo" routerLink="/">
+    <span class="brand-mark" aria-hidden="true">M</span>
+    <span class="brand">MovieZone</span>
+  </a>
 
   <div class="location-container" (click)="toggleLocationDropdown()">
     <div class="location-badge">
@@ -20,7 +21,7 @@
   </div>
 
   <div class="search-bar">
-    <input type="text" placeholder="Search movies, theatres..." />
+    <input type="text" placeholder="Search movies, theatres..." aria-label="Search movies and theatres" />
   </div>
 
   <div class="menu">

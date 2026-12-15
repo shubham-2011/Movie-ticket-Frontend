@@ -79,7 +79,7 @@
   <!-- Preview Section -->
   <div class="preview-section" *ngIf="selectedScreenId">
     <div class="preview-header">
-      <h3>Current Layout ({{ existingSeats.length }} seats)</h3>
+      <h3>Current Layout · Straight rows ({{ existingSeats.length }} seats)</h3>
       <div class="status-badge" [class.match]="existingSeats.length === totalCapacity" [class.mismatch]="existingSeats.length !== totalCapacity">
         {{ existingSeats.length === totalCapacity ? '✓ Capacity Matched' : '⚠ Capacity Mismatch' }}
       </div>
@@ -97,9 +97,18 @@
     </div>
     <div class="loading-spinner" *ngIf="isLoading">Loading...</div>
     
-    <div class="seat-grid" *ngIf="!isLoading">
-      <div class="seat-preview" *ngFor="let seat of existingSeats" [ngClass]="(seat.seatType || '').toLowerCase()" [title]="'₹' + seat.price">
-        {{ seat.row }}{{ seat.number }}
+    <div class="seat-layout" *ngIf="!isLoading && existingSeats.length">
+      <div class="seat-row" *ngFor="let seatRow of seatRows">
+        <span class="seat-row-label">{{ seatRow.row }}</span>
+        <div class="seat-grid">
+          <div
+            class="seat-preview"
+            *ngFor="let seat of seatRow.seats"
+            [ngClass]="(seat.seatType || '').toLowerCase()"
+            [title]="seat.seatType + ' seat ' + seat.row + seat.number + ' — ₹' + seat.price">
+            {{ seat.number }}
+          </div>
+        </div>
       </div>
     </div>
     

@@ -51,7 +51,7 @@
                 {{ theater.distance | number:'1.1-1' }} km away
               </span>
             </div>
-            <p class="meta">📍 {{ theater.location?.city || 'Local' }}, {{ theater.location?.location || 'Cinema' }} | 🍿 Food & Beverage</p>
+            <p class="meta">📍 {{ theater.formattedAddress || theater.location?.location || theater.location?.city || 'Address unavailable' }} | 🍿 Food & Beverage</p>
           </div>
         </div>
         <div class="theater-tags">

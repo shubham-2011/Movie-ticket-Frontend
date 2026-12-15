@@ -1,7 +1,10 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
+import { Screen, SaveScreenRequest, Theater } from '../../models/models';
+import { ScreenService } from '../../services/screen.service';
+import { TheaterService } from '../../services/theater.service';
 
 @Component({
   selector: 'app-screen-input',
@@ -10,123 +13,167 @@ import { CommonModule } from '@angular/common';
   templateUrl: './screen-input.component.html',
   styleUrl: './screen-input.component.css'
 })
-export class ScreenInputComponent implements OnInit{
-screenForm!: FormGroup;
-  screens: any[] = [];
-  theaters: any[] = [];
-  locations: any[] = [];
+export class ScreenInputComponent implements OnInit {
+  screenForm: FormGroup;
+  screens: Screen[] = [];
+  theaters: Theater[] = [];
   isEditMode = false;
   selectedId: number | null = null;
-  filterState: string = '';
-  filterCity: string = '';
-  filterTheaterId: string = '';
+  filterState = '';
+  filterCity = '';
+  filterTheaterId: number | null = null;
+  searchTerm = '';
+  confirmDeleteId: number | null = null;
+  isLoadingScreens = false;
+  isLoadingTheaters = false;
+  isSaving = false;
+  loadError = '';
+  theaterLoadError = '';
+  formError = '';
 
-  constructor(private fb: FormBuilder, private http: HttpClient) {}
+  constructor(
+    private readonly formBuilder: FormBuilder,
+    private readonly screenService: ScreenService,
+    private readonly theaterService: TheaterService
+  ) {
+    this.screenForm = this.formBuilder.group({
+      name: ['', [Validators.required, Validators.maxLength(100)]],
+      capacity: [null, [Validators.required, Validators.min(1)]],
+      screenType: ['2D', [Validators.required, Validators.maxLength(40)]],
+      theaterId: [null, [Validators.required, Validators.min(1)]]
+    });
+  }
 
   ngOnInit(): void {
-    this.screenForm = this.fb.group({
-      name: ['', Validators.required],
-      capacity: ['', [Validators.required, Validators.min(1)]],
-      screenType: ['2D', Validators.required],
-      theaterId: ['', Validators.required]
-    });
-
     this.loadScreens();
     this.loadTheaters();
-    this.loadLocations();
   }
 
-  capitalize(str: string): string {
-    if (!str) return '';
-    return str.trim().charAt(0).toUpperCase() + str.trim().slice(1).toLowerCase();
+  get uniqueStates(): string[] {
+    return this.unique(this.theaters.map(theater => theater.location?.state));
   }
 
-  get uniqueStates() {
-    return [...new Set(this.locations.map(loc => this.capitalize(loc.state)))].filter(Boolean);
+  get availableCities(): string[] {
+    const theaters = this.filterState
+      ? this.theaters.filter(theater => this.normalize(theater.location?.state) === this.normalize(this.filterState))
+      : this.theaters;
+    return this.unique(theaters.map(theater => theater.location?.city));
   }
 
-  get availableCities() {
-    let locs = this.locations;
-    if (this.filterState) {
-      locs = locs.filter(l => this.capitalize(l.state) === this.filterState);
-    }
-    return [...new Set(locs.map(loc => this.capitalize(loc.city)))].filter(Boolean);
+  get availableTheaters(): Theater[] {
+    return this.theaters.filter(theater => {
+      const stateMatches = !this.filterState
+        || this.normalize(theater.location?.state) === this.normalize(this.filterState);
+      const cityMatches = !this.filterCity
+        || this.normalize(theater.location?.city) === this.normalize(this.filterCity);
+      return stateMatches && cityMatches;
+    });
   }
 
-  get availableTheaters() {
-    let filtered = this.theaters;
-    if (this.filterCity) {
-      const validLocIds = this.locations.filter(l => this.capitalize(l.city) === this.filterCity).map(l => l.id);
-      filtered = filtered.filter(t => validLocIds.includes(t.locationId));
-    } else if (this.filterState) {
-      const validLocIds = this.locations.filter(l => this.capitalize(l.state) === this.filterState).map(l => l.id);
-      filtered = filtered.filter(t => validLocIds.includes(t.locationId));
-    }
-    return filtered;
+  get filteredScreens(): Screen[] {
+    const query = this.searchTerm.trim().toLocaleLowerCase();
+    return this.screens.filter(screen => {
+      const stateMatches = !this.filterState
+        || this.normalize(screen.state) === this.normalize(this.filterState);
+      const cityMatches = !this.filterCity
+        || this.normalize(screen.city) === this.normalize(this.filterCity);
+      const theaterMatches = this.filterTheaterId === null
+        || screen.theaterId === this.filterTheaterId;
+      const queryMatches = !query
+        || `${screen.name} ${screen.theaterName ?? ''} ${screen.city ?? ''}`.toLocaleLowerCase().includes(query);
+      return stateMatches && cityMatches && theaterMatches && queryMatches;
+    });
   }
 
-  get filteredScreens() {
-    let filtered = this.screens;
-    if (this.filterState) filtered = filtered.filter(s => this.capitalize(s.state) === this.filterState);
-    if (this.filterCity) filtered = filtered.filter(s => this.capitalize(s.city) === this.filterCity);
-    if (this.filterTheaterId) filtered = filtered.filter(s => s.theaterId == this.filterTheaterId);
-    return filtered;
+  loadScreens(): void {
+    this.isLoadingScreens = true;
+    this.loadError = '';
+    this.screenService.getAll().subscribe({
+      next: screens => {
+        this.screens = screens;
+        this.isLoadingScreens = false;
+      },
+      error: () => {
+        this.loadError = 'Could not load screens. Try again.';
+        this.isLoadingScreens = false;
+      }
+    });
   }
 
-  onStateChange() {
+  loadTheaters(): void {
+    this.isLoadingTheaters = true;
+    this.theaterLoadError = '';
+    this.theaterService.getAll().subscribe({
+      next: theaters => {
+        this.theaters = theaters;
+        this.isLoadingTheaters = false;
+      },
+      error: () => {
+        this.theaterLoadError = 'Could not load theaters. Try again.';
+        this.isLoadingTheaters = false;
+      }
+    });
+  }
+
+  onStateChange(): void {
     this.filterCity = '';
-    this.filterTheaterId = '';
+    this.filterTheaterId = null;
   }
 
-  onCityChange() {
-    this.filterTheaterId = '';
+  onCityChange(): void {
+    this.filterTheaterId = null;
   }
 
-  // 📥 Load Screens
-  loadScreens() {
-    this.http.get<any[]>('http://localhost:5002/api/screen')
-      .subscribe(res => this.screens = res);
-  }
-
-  // 📥 Load Theaters
-  loadTheaters() {
-    this.http.get<any[]>('http://localhost:5002/api/theater')
-      .subscribe(res => this.theaters = res);
-  }
-
-  // 📥 Load Locations
-  loadLocations() {
-    this.http.get<any[]>('http://localhost:5002/api/location')
-      .subscribe(res => this.locations = res);
-  }
-
-  // ➕ Create / ✏️ Update
-  onSubmit() {
-    if (this.screenForm.invalid) return;
-
-    if (this.isEditMode) {
-      this.http.put(`http://localhost:5002/api/screen/${this.selectedId}`, this.screenForm.value)
-        .subscribe(() => {
-          alert('Updated ✅');
-          this.resetForm();
-          this.loadScreens();
-        });
-    } else {
-      this.http.post('http://localhost:5002/api/screen', this.screenForm.value)
-        .subscribe(() => {
-          alert('Created ✅');
-          this.resetForm();
-          this.loadScreens();
-        });
+  onSubmit(): void {
+    this.formError = '';
+    if (this.screenForm.invalid) {
+      this.screenForm.markAllAsTouched();
+      return;
     }
+
+    const values = this.screenForm.getRawValue();
+    const request: SaveScreenRequest = {
+      name: String(values.name).trim(),
+      capacity: Number(values.capacity),
+      screenType: String(values.screenType).trim(),
+      theaterId: Number(values.theaterId)
+    };
+
+    this.isSaving = true;
+    const request$ = this.isEditMode && this.selectedId !== null
+      ? this.screenService.update(this.selectedId, request)
+      : this.screenService.create(request);
+
+    request$.subscribe({
+      next: () => {
+        this.isSaving = false;
+        this.resetForm();
+        this.loadScreens();
+      },
+      error: error => {
+        this.isSaving = false;
+        const detail = typeof error.error === 'string'
+          ? error.error
+          : error.error?.detail;
+        this.formError = error.status === 409
+          ? detail || 'This screen conflicts with existing data.'
+          : error.status === 400
+            ? detail || 'Choose a valid theater and check the screen fields.'
+            : error.status === 401 || error.status === 403
+              ? 'Your admin session may have expired. Sign in again and retry.'
+              : error.status === 0
+                ? 'Could not reach the server. Check that the backend is running.'
+                : `Could not save this screen${error.status ? ` (HTTP ${error.status})` : ''}. Try again.`;
+      }
+    });
   }
 
-  // ✏️ Edit
-  editScreen(screen: any) {
+  editScreen(screen: Screen): void {
     this.isEditMode = true;
     this.selectedId = screen.id;
-
-    this.screenForm.patchValue({
+    this.confirmDeleteId = null;
+    this.formError = '';
+    this.screenForm.setValue({
       name: screen.name,
       capacity: screen.capacity,
       screenType: screen.screenType || '2D',
@@ -134,21 +181,52 @@ screenForm!: FormGroup;
     });
   }
 
-  // ❌ Delete
-  deleteScreen(id: number) {
-    if (confirm('Delete this screen?')) {
-      this.http.delete(`http://localhost:5002/api/screens/${id}`)
-        .subscribe(() => {
-          alert('Deleted ❌');
-          this.loadScreens();
-        });
-    }
+  requestDelete(id: number): void {
+    this.confirmDeleteId = id;
   }
 
-  // 🔄 Reset
-  resetForm() {
-    this.screenForm.reset();
+  cancelDelete(): void {
+    this.confirmDeleteId = null;
+  }
+
+  deleteScreen(id: number): void {
+    this.formError = '';
+    this.screenService.delete(id).subscribe({
+      next: () => {
+        this.confirmDeleteId = null;
+        this.loadScreens();
+      },
+      error: error => {
+        this.confirmDeleteId = null;
+        this.formError = error.status === 409
+          ? 'This screen has seats or scheduled shows. Remove them before deleting it.'
+          : 'Could not delete this screen. Try again.';
+      }
+    });
+  }
+
+  resetForm(): void {
+    this.screenForm.reset({
+      name: '',
+      capacity: null,
+      screenType: '2D',
+      theaterId: null
+    });
     this.isEditMode = false;
     this.selectedId = null;
+    this.formError = '';
+  }
+
+  private unique(values: Array<string | null | undefined>): string[] {
+    const result = new Map<string, string>();
+    for (const value of values) {
+      const normalized = this.normalize(value);
+      if (normalized && !result.has(normalized)) result.set(normalized, value!.trim());
+    }
+    return [...result.values()].sort((left, right) => left.localeCompare(right));
+  }
+
+  private normalize(value: string | null | undefined): string {
+    return (value ?? '').trim().toLocaleLowerCase();
   }
 }

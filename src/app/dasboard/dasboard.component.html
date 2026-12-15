@@ -1,38 +1,58 @@
 
-<div class="dashboard">
+<div class="dashboard" [style.--sidebar-width]="sidebarWidth + 'px'">
 
   <!-- Sidebar -->
-  <div class="sidebar">
-    <h2>🎬 MovieZone</h2>
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span class="brand-name">MovieZone</span>
+      </h2>
+    </div>
     <ul class="nav-list">
-      <li (click)="changeContent('home')" [class.active]="content === 'home'">
-        <span class="icon">🏠</span> <span class="text">Home</span>
+      <li>
+        <button type="button" class="nav-button" aria-label="Home" title="Home" (click)="changeContent('home')" [class.active]="content === 'home'" [attr.aria-pressed]="content === 'home'"><span class="nav-label">Home</span></button>
       </li>
-      <li (click)="changeContent('location')" [class.active]="content === 'location'">
-        <span class="icon">📍</span> <span class="text">Locations</span>
+      <li>
+        <button type="button" class="nav-button" aria-label="Locations" title="Locations" (click)="changeContent('location')" [class.active]="content === 'location'" [attr.aria-pressed]="content === 'location'"><span class="nav-label">Locations</span></button>
       </li>
-      <li (click)="changeContent('movie')" [class.active]="content === 'movie'">
-        <span class="icon">🎥</span> <span class="text">Movies</span>
+      <li>
+        <button type="button" class="nav-button" aria-label="Movies" title="Movies" (click)="changeContent('movie')" [class.active]="content === 'movie'" [attr.aria-pressed]="content === 'movie'"><span class="nav-label">Movies</span></button>
       </li>
-      <li (click)="changeContent('theater')" [class.active]="content === 'theater'">
-        <span class="icon">🏢</span> <span class="text">Theaters</span>
+      <li>
+        <button type="button" class="nav-button" aria-label="Theaters" title="Theaters" (click)="changeContent('theater')" [class.active]="content === 'theater'" [attr.aria-pressed]="content === 'theater'"><span class="nav-label">Theaters</span></button>
       </li>
-      <li (click)="changeContent('screen')" [class.active]="content === 'screen'">
-        <span class="icon">🎬</span> <span class="text">Screens</span>
+      <li>
+        <button type="button" class="nav-button" aria-label="Screens" title="Screens" (click)="changeContent('screen')" [class.active]="content === 'screen'" [attr.aria-pressed]="content === 'screen'"><span class="nav-label">Screens</span></button>
       </li>
-      <li (click)="changeContent('showtime')" [class.active]="content === 'showtime'">
-        <span class="icon">🎟️</span> <span class="text">Shows</span>
+      <li>
+        <button type="button" class="nav-button" aria-label="Shows" title="Shows" (click)="changeContent('showtime')" [class.active]="content === 'showtime'" [attr.aria-pressed]="content === 'showtime'"><span class="nav-label">Shows</span></button>
       </li>
-      <li (click)="changeContent('seat')" [class.active]="content === 'seat'">
-        <span class="icon">💺</span> <span class="text">Seats</span>
+      <li>
+        <button type="button" class="nav-button" aria-label="Seats" title="Seats" (click)="changeContent('seat')" [class.active]="content === 'seat'" [attr.aria-pressed]="content === 'seat'"><span class="nav-label">Seats</span></button>
       </li>
-      <li (click)="changeContent('admin')" [class.active]="content === 'admin'">
-        <span class="icon">👨‍💼</span> <span class="text">Admins</span>
+      <li>
+        <button type="button" class="nav-button" aria-label="Admins" title="Admins" (click)="changeContent('admin')" [class.active]="content === 'admin'" [attr.aria-pressed]="content === 'admin'"><span class="nav-label">Admins</span></button>
       </li>
-      <li (click)="changeContent('business')" [class.active]="content === 'business'">
-        <span class="icon">📊</span> <span class="text">Business</span>
+      <li>
+        <button type="button" class="nav-button" aria-label="Business" title="Business" (click)="changeContent('business')" [class.active]="content === 'business'" [attr.aria-pressed]="content === 'business'"><span class="nav-label">Business</span></button>
       </li>
     </ul>
+  </aside>
+  <div
+    class="sidebar-resizer"
+    role="separator"
+    aria-orientation="vertical"
+    aria-label="Resize navigation sidebar"
+    aria-valuemin="200"
+    aria-valuemax="360"
+    tabindex="0"
+    [attr.aria-valuenow]="sidebarWidth"
+    (pointerdown)="startSidebarResize($event)"
+    (pointermove)="resizeSidebar($event)"
+    (pointerup)="stopSidebarResize($event)"
+    (pointercancel)="stopSidebarResize($event)"
+    (keydown)="adjustSidebarWidth($event)">
   </div>
 
   <!-- Main Content -->
@@ -41,17 +61,17 @@
     <!-- Top Bar -->
     <div class="topbar">
       <div class="search-box">
-        <input type="text" placeholder="Search..." />
+        <input type="text" placeholder="Search..." aria-label="Search dashboard" />
       </div>
       <div class="user-info">
-        <span>👤 {{user?.name || 'Admin'}}</span>
+        <span>{{user?.name || 'Admin'}}</span>
       </div>
     </div>
 
     <!-- Welcome Card -->
     <div class="welcome-card" *ngIf="content=='home'">
       <div>
-        <h2>Welcome Back {{user?.name || 'Admin'}}👋</h2>
+        <h2>Welcome back, {{user?.name || 'Admin'}}</h2>
         <p>Manage your movie booking system easily</p>
       </div>
     </div>
@@ -59,10 +79,10 @@
     <div class="content" *ngIf="content=='home'">
       <!-- Cards -->
       <div class="card-grid">
-        <div class="card">🎬 Movies <h3>{{movieCount}}</h3></div>
-        <div class="card">🏢 Theaters <h3>{{theaterCount}}</h3></div>
-        <div class="card">🎟 Shows <h3>{{showCount}}</h3></div>
-        <div class="card">💺 Seats <h3>{{seatCount}}</h3></div>
+        <div class="card">Movies <h3>{{movieCount}}</h3></div>
+        <div class="card">Theaters <h3>{{theaterCount}}</h3></div>
+        <div class="card">Shows <h3>{{showCount}}</h3></div>
+        <div class="card">Seats <h3>{{seatCount}}</h3></div>
       </div>
 
       <!-- Table -->

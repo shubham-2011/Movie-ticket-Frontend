@@ -1,9 +1,10 @@
 <div class="login-wrapper">
   
   <div class="login-card glass">
-    <div class="brand-logo" routerLink="/" style="cursor: pointer;">
-      🎬 <span class="brand">MovieZone</span>
-    </div>
+    <a class="brand-logo" routerLink="/">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span class="brand">MovieZone</span>
+    </a>
 
     <h2 class="welcome-text">Welcome Back</h2>
     <p class="subtitle">Please login to your account</p>
@@ -29,10 +30,10 @@
     <form (ngSubmit)="login()" #loginForm="ngForm" class="login-form">
 
       <div class="form-group">
-        <label>Email Address</label>
+        <label for="login-email">Email address</label>
         <div class="input-wrapper">
-          <i class="icon">✉️</i>
           <input 
+            id="login-email"
             type="email" 
             name="email" 
             [(ngModel)]="user.email" 
@@ -44,10 +45,10 @@
       </div>
 
       <div class="form-group">
-        <label>Password</label>
+        <label for="login-password">Password</label>
         <div class="input-wrapper">
-          <i class="icon">🔒</i>
           <input 
+            id="login-password"
             type="password" 
             name="password" 
             [(ngModel)]="user.password" 

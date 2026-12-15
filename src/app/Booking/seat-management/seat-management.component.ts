@@ -33,6 +33,17 @@ export class SeatManagementComponent implements OnInit {
 
   private seatApiUrl = 'http://localhost:5002/api/Seats';
 
+  get seatRows(): Array<{ row: string; seats: Seat[] }> {
+    const rows = new Map<string, Seat[]>();
+    for (const seat of this.existingSeats) {
+      const seats = rows.get(seat.row) ?? [];
+      seats.push(seat);
+      rows.set(seat.row, seats);
+    }
+
+    return Array.from(rows, ([row, seats]) => ({ row, seats }));
+  }
+
   constructor(
     private theaterService: TheaterService,
     private screenService: ScreenService,

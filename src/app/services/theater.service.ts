@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Theater } from '../models/models';
+import { SaveTheaterRequest, Theater } from '../models/models';
+import { API_BASE_URL } from './api-base-url';
 
 @Injectable({ providedIn: 'root' })
 export class TheaterService {
-  private apiUrl = 'http://localhost:5002/api/theater';
+  private readonly apiUrl = `${API_BASE_URL}/theater`;
 
   constructor(private http: HttpClient) {}
 
@@ -17,12 +18,12 @@ export class TheaterService {
     return this.http.get<Theater>(`${this.apiUrl}/${id}`);
   }
 
-  create(theater: Theater): Observable<Theater> {
+  create(theater: SaveTheaterRequest): Observable<Theater> {
     return this.http.post<Theater>(this.apiUrl, theater);
   }
 
-  update(id: number, theater: Theater): Observable<void> {
-    return this.http.put<void>(`${this.apiUrl}/${id}`, theater);
+  update(id: number, theater: SaveTheaterRequest): Observable<Theater> {
+    return this.http.put<Theater>(`${this.apiUrl}/${id}`, theater);
   }
 
   delete(id: number): Observable<void> {

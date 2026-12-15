@@ -32,6 +32,7 @@ export class ShowtimeInputComponent implements OnInit {
 
   isEditMode = false;
   selectedId: number | null = null;
+  formError = '';
 
   constructor(
     private fb: FormBuilder,
@@ -125,25 +126,42 @@ export class ShowtimeInputComponent implements OnInit {
   }
 
   onSubmit() {
-    if (this.showtimeForm.invalid) return;
+    this.formError = '';
+    if (this.showtimeForm.invalid) {
+      this.showtimeForm.markAllAsTouched();
+      return;
+    }
 
     const data = this.showtimeForm.value;
 
     if (this.isEditMode && this.selectedId) {
       this.showtimeService.updateShowtime(this.selectedId, { ...data, id: this.selectedId })
-        .subscribe(() => {
-          alert('Showtime Updated ✅');
-          this.resetForm();
-          this.loadShowtimes();
+        .subscribe({
+          next: () => {
+            alert('Showtime Updated ✅');
+            this.resetForm();
+            this.loadShowtimes();
+          },
+          error: error => this.setSubmitError(error)
         });
     } else {
       this.showtimeService.createShowtime(data)
-        .subscribe(() => {
-          alert('Showtime Created ✅');
-          this.resetForm();
-          this.loadShowtimes();
+        .subscribe({
+          next: () => {
+            alert('Showtime Created ✅');
+            this.resetForm();
+            this.loadShowtimes();
+          },
+          error: error => this.setSubmitError(error)
         });
     }
+  }
+
+  private setSubmitError(error: any): void {
+    const detail = typeof error.error === 'string'
+      ? error.error
+      : error.error?.detail;
+    this.formError = detail || `Could not save the showtime (HTTP ${error.status || 'unknown'}).`;
   }
 
   editShowtime(showtime: Showtime) {
@@ -208,6 +226,7 @@ export class ShowtimeInputComponent implements OnInit {
 
   resetForm() {
     this.showtimeForm.reset();
+    this.formError = '';
     this.isEditMode = false;
     this.selectedId = null;
   }

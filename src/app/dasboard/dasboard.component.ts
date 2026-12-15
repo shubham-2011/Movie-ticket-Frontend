@@ -24,6 +24,7 @@ import { BusinessTrackingComponent } from "../business-tracking/business-trackin
 })
 export class DasboardComponent implements OnInit {
   content = 'home';
+  sidebarWidth = 250;
   movieCount = 0;
   theaterCount = 0;
   showCount = 0;
@@ -41,6 +42,45 @@ export class DasboardComponent implements OnInit {
     this.content = section;
   }
 
+  startSidebarResize(event: PointerEvent): void {
+    if (window.innerWidth <= 680) {
+      return;
+    }
+
+    event.preventDefault();
+    this.sidebarResizePointerId = event.pointerId;
+    this.sidebarResizeStartX = event.clientX;
+    this.sidebarResizeStartWidth = this.sidebarWidth;
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+  }
+
+  resizeSidebar(event: PointerEvent): void {
+    if (event.pointerId !== this.sidebarResizePointerId) {
+      return;
+    }
+
+    this.sidebarWidth = Math.max(
+      200,
+      Math.min(360, this.sidebarResizeStartWidth + event.clientX - this.sidebarResizeStartX)
+    );
+  }
+
+  stopSidebarResize(event: PointerEvent): void {
+    if (event.pointerId === this.sidebarResizePointerId) {
+      this.sidebarResizePointerId = null;
+    }
+  }
+
+  adjustSidebarWidth(event: KeyboardEvent): void {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
+      return;
+    }
+
+    const change = event.key === 'ArrowRight' ? 16 : -16;
+    this.sidebarWidth = Math.max(200, Math.min(360, this.sidebarWidth + change));
+    event.preventDefault();
+  }
+
   user: any = this.auth.getUser();
 
   ngOnInit() {
@@ -56,6 +96,9 @@ export class DasboardComponent implements OnInit {
   private theaterApiUrl = 'http://localhost:5002/api/Theater';
   private showtimeApiUrl = 'http://localhost:5002/api/Showtime';
   private seatApiUrl = 'http://localhost:5002/api/Seats';
+  private sidebarResizePointerId: number | null = null;
+  private sidebarResizeStartX = 0;
+  private sidebarResizeStartWidth = 250;
 
   getTheaterCount(): Observable<number> {
     return this.http.get<number>(`${this.theaterApiUrl}/theator-count`);

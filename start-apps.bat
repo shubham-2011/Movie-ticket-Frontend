@@ -1,11 +1,19 @@
 @echo off
-echo Starting Movie Ticket Backend (.NET)...
-start "Backend Server" cmd /k "cd /d "%~dp0..\dotnet-movie-api" && dotnet run --launch-profile https"
+setlocal
 
-echo Waiting a few seconds for the backend to spin up before starting Angular...
-timeout /t 7 /nobreak > nul
+set "FRONTEND_DIR=%~dp0"
+for %%I in ("%~dp0..") do set "WORKSPACE_DIR=%%~fI"
+set "BACKEND_DIR=%WORKSPACE_DIR%\Movie-ticket-Backend"
 
-echo Starting Movie Ticket Frontend (Angular)...
-start "Frontend Server" cmd /k "cd /d "%~dp0" && npm run start"
+if not exist "%BACKEND_DIR%\dotnet-movie-api.csproj" (
+  echo Backend project was not found at "%BACKEND_DIR%".
+  exit /b 1
+)
 
-echo Both applications are now starting in separate windows!
+echo Starting Movie Ticket Backend at http://localhost:5002...
+start "Backend Server" cmd /k "cd /d ""%BACKEND_DIR%"" ^&^& dotnet run --launch-profile http"
+
+echo Starting Movie Ticket Frontend at http://localhost:4200...
+start "Frontend Server" cmd /k "cd /d ""%FRONTEND_DIR%"" ^&^& npm run start"
+
+echo Both development servers are starting in separate windows.

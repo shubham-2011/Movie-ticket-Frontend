@@ -1,9 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { CookieService } from 'ngx-cookie-service';
 import { UserService } from '../../services/user.service';
 import { AdminService } from '../../services/admin.service';
 import { AuthService } from '../../services/auth.service';
@@ -42,15 +41,10 @@ role: string = 'user';
         next: (res: any) => {
           this.auth.saveUser(res);
           alert('Admin Login Successful ✅');
-
-          localStorage.setItem('token', res.token);
-          localStorage.setItem('role', 'admin');
-          
           this.router.navigate(['/dashboard']);
-  
         },
-        error: () => {
-          alert('Invalid Admin Credentials ❌');
+        error: (error: HttpErrorResponse) => {
+          this.showLoginError(error);
         }
       });
 
@@ -60,18 +54,37 @@ role: string = 'user';
         next: (res: any) => {
           this.auth.saveUser(res);
           alert('User Login Successful ✅');
-
-          localStorage.setItem('token', res.token);
-          localStorage.setItem('role', 'user');
-
           this.router.navigate(['/']);
-          //this.windows.location.reload();
         },
-        error: () => {
-          alert('Invalid User Credentials ❌');
+        error: (error: HttpErrorResponse) => {
+          this.showLoginError(error);
         }
       });
 
     }
+  }
+
+  private showLoginError(error: HttpErrorResponse): void {
+    if (error.status === 0) {
+      alert('Cannot reach the server. Please make sure the backend is running.');
+      return;
+    }
+
+    if (error.status === 401) {
+      alert(`Invalid credentials for the selected ${this.role} account. Check your email, password, and account type.`);
+      return;
+    }
+
+    if (error.status === 403) {
+      alert('This account is not permitted to sign in with the selected account type.');
+      return;
+    }
+
+    if (error.status >= 500) {
+      alert('The login service is unavailable. Please try again later.');
+      return;
+    }
+
+    alert('Login could not be completed. Please try again.');
   }
 }

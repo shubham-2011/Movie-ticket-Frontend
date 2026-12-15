@@ -1,85 +1,165 @@
-<div class="theater-wrapper">
+<section class="catalog-page admin-catalog">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">VENUES</p>
+      <h1>Manage theaters</h1>
+      <p class="page-description">A theater is one physical venue. Screens and showtimes belong to it.</p>
+    </div>
+  </header>
 
-  <div class="form-card">
-    <h2>🎬 Add / Update Theater</h2>
+  <section class="panel theater-form-panel" aria-labelledby="theater-form-title">
+    <div class="panel-heading">
+      <div>
+        <h2 id="theater-form-title">{{ editingId === null ? 'Add a theater' : 'Edit theater' }}</h2>
+        <p>Search for the venue or enter its address and pin manually.</p>
+      </div>
+    </div>
 
-    <form (ngSubmit)="submit()">
+    <div class="form-message error" *ngIf="locationLoadError" role="alert">
+      <span>{{ locationLoadError }}</span>
+      <button class="text-button" type="button" (click)="loadLocations()">Retry cities</button>
+    </div>
+    <p class="form-message info" *ngIf="!isLoadingLocations && !locationLoadError && locationList.length === 0">
+      Add a city under Locations before creating a theater.
+    </p>
 
-      <div class="form-grid">
+    <form [formGroup]="theaterForm" (ngSubmit)="submit()" novalidate>
+      <div class="venue-layout">
+        <div class="venue-fields">
+          <div class="field">
+            <label for="theater-name">Theater name</label>
+            <input id="theater-name" type="text" formControlName="name" autocomplete="organization" placeholder="e.g. MovieZone Central">
+            <small class="field-error" *ngIf="theaterForm.controls['name'].touched && theaterForm.controls['name'].invalid">
+              Enter a theater name (up to 150 characters).
+            </small>
+          </div>
 
-        <div class="field-group">
-          <label>Theater Name</label>
-          <input 
-            type="text" 
-            [(ngModel)]="form.name" 
-            name="name"
-            placeholder="Enter theater name"
-          />
+          <div class="field">
+            <label for="theater-city">City</label>
+            <select id="theater-city" formControlName="locationId">
+              <option [ngValue]="null" disabled>Select a city</option>
+              <option *ngFor="let location of locationList" [ngValue]="location.id">
+                {{ location.city }}, {{ location.state }} ({{ location.countryCode }})
+              </option>
+            </select>
+            <small class="field-error" *ngIf="theaterForm.controls['locationId'].touched && theaterForm.controls['locationId'].invalid">
+              Choose a city.
+            </small>
+            <small class="field-hint" *ngIf="citySelectionMessage">{{ citySelectionMessage }}</small>
+          </div>
+
+          <div class="field">
+            <label for="theater-address">Venue address</label>
+            <textarea id="theater-address" rows="3" formControlName="formattedAddress" autocomplete="street-address" placeholder="Street address and venue entrance"></textarea>
+            <small class="field-error" *ngIf="theaterForm.controls['formattedAddress'].touched && theaterForm.controls['formattedAddress'].invalid">
+              Enter the theater's full address.
+            </small>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="theater-locality">Area / locality</label>
+              <input id="theater-locality" type="text" formControlName="locality" autocomplete="address-level3" placeholder="e.g. Wakad">
+            </div>
+            <div class="field">
+              <label for="theater-postal-code">Postal code</label>
+              <input id="theater-postal-code" type="text" formControlName="postalCode" autocomplete="postal-code" placeholder="Postal code">
+            </div>
+          </div>
         </div>
 
-        <div class="field-group">
-          <label>Select Location</label>
-          <select [(ngModel)]="form.locationId" name="locationId">
-            <option [ngValue]="null" disabled>-- Select Location --</option>
-            <option *ngFor="let loc of locationList" [value]="loc.id">
-              {{ loc.city }} - {{ loc.location }} ({{ loc.state }})
-            </option>
-          </select>
-        </div>
+        <div class="map-pane">
+          <app-google-map-picker
+            [latitude]="theaterForm.controls['lat'].value"
+            [longitude]="theaterForm.controls['lng'].value"
+            (selected)="useMapSelection($event)">
+          </app-google-map-picker>
 
-        <div class="field-group">
-          <label>Latitude</label>
-          <input type="number" step="any" [(ngModel)]="form.lat" name="lat" placeholder="e.g. 18.5204">
+          <div class="field-row coordinate-fields">
+            <div class="field">
+              <label for="theater-latitude">Latitude</label>
+              <input id="theater-latitude" type="number" step="any" formControlName="lat" placeholder="Optional">
+              <small class="field-error" *ngIf="theaterForm.controls['lat'].touched && theaterForm.controls['lat'].invalid">
+                Use a value from -90 to 90.
+              </small>
+            </div>
+            <div class="field">
+              <label for="theater-longitude">Longitude</label>
+              <input id="theater-longitude" type="number" step="any" formControlName="lng" placeholder="Optional">
+              <small class="field-error" *ngIf="theaterForm.controls['lng'].touched && theaterForm.controls['lng'].invalid">
+                Use a value from -180 to 180.
+              </small>
+            </div>
+          </div>
+          <p class="field-hint">Coordinates help customers find nearby theaters. Enter both values or leave both empty.</p>
         </div>
-
-        <div class="field-group">
-          <label>Longitude</label>
-          <input type="number" step="any" [(ngModel)]="form.lng" name="lng" placeholder="e.g. 73.8567">
-        </div>
-
       </div>
 
-      <div class="btn-group">
-        <button type="submit" class="btn-save">
-          {{ isEdit ? 'Update' : 'Save' }} Theater
+      <p class="form-message error" *ngIf="formError" role="alert">{{ formError }}</p>
+      <div class="form-actions">
+        <button class="button-primary" type="submit" [disabled]="isSaving || isLoadingLocations || locationList.length === 0">
+          {{ isSaving ? 'Saving…' : editingId === null ? 'Add theater' : 'Save changes' }}
         </button>
-
-        <button type="button" class="btn-clear" (click)="reset()">
-          Clear
+        <button class="button-secondary" type="button" (click)="clearForm()">
+          {{ editingId === null ? 'Clear' : 'Cancel edit' }}
         </button>
       </div>
-
     </form>
-  </div>
+  </section>
 
-  <!-- TABLE -->
-  <div class="table-container">
-    <table>
-      <thead>
-        <tr>
-          <th>Theater Name</th>
-          <th>Location Info</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
+  <section class="panel theater-list-panel" aria-labelledby="theater-list-title">
+    <div class="panel-heading list-heading">
+      <div>
+        <h2 id="theater-list-title">Theaters</h2>
+        <p>{{ theaters.length }} total</p>
+      </div>
+      <label class="search-field">
+        <span class="visually-hidden">Search theaters</span>
+        <input type="search" [(ngModel)]="searchTerm" [ngModelOptions]="{ standalone: true }" placeholder="Search theaters">
+      </label>
+    </div>
 
-      <tbody>
-        <tr *ngFor="let t of theaters">
-          <td>{{ t.name }}</td>
+    <div class="form-message error" *ngIf="loadError" role="alert">
+      <span>{{ loadError }}</span>
+      <button class="text-button" type="button" (click)="loadTheaters()">Retry</button>
+    </div>
+    <p class="form-message error" *ngIf="formError && !loadError" role="alert">{{ formError }}</p>
+    <div class="loading-state" *ngIf="isLoading" role="status">Loading theaters…</div>
 
-          <td>
-            {{ t.location?.city }} - 
-            {{ t.location?.location }} 
-            ({{ t.location?.state }})
-          </td>
+    <div class="table-scroll" *ngIf="!isLoading && !loadError && filteredTheaters.length">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Theater</th>
+            <th scope="col">City</th>
+            <th scope="col">Address</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let theater of filteredTheaters">
+            <td data-label="Theater">{{ theater.name }}</td>
+            <td data-label="City">{{ theater.location?.city }}, {{ theater.location?.state }}</td>
+            <td data-label="Address">{{ theater.formattedAddress || theater.location?.location || 'Address needed' }}</td>
+            <td class="row-actions" data-label="Actions">
+              <ng-container *ngIf="confirmDeleteId !== theater.id; else confirmDelete">
+                <button class="text-button" type="button" (click)="edit(theater)">Edit</button>
+                <button class="text-button danger-button" type="button" (click)="requestDelete(theater.id)">Delete</button>
+              </ng-container>
+              <ng-template #confirmDelete>
+                <span class="confirm-label">Delete this theater?</span>
+                <button class="text-button danger-button" type="button" (click)="delete(theater.id)">Confirm</button>
+                <button class="text-button" type="button" (click)="cancelDelete()">Cancel</button>
+              </ng-template>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
-          <td class="action-btns">
-            <button (click)="edit(t)">✏️</button>
-            <button (click)="delete(t.id)">🗑</button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-</div>
+    <div class="empty-state" *ngIf="!isLoading && !loadError && !filteredTheaters.length">
+      <h3>{{ searchTerm ? 'No matching theaters' : 'No theaters yet' }}</h3>
+      <p>{{ searchTerm ? 'Try another search.' : 'Add a theater to start creating screens.' }}</p>
+    </div>
+  </section>
+</section>

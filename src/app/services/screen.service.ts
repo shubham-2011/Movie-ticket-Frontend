@@ -1,13 +1,14 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Screen } from '../models/models';
+import { SaveScreenRequest, Screen } from '../models/models';
+import { API_BASE_URL } from './api-base-url';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ScreenService {
-  private apiUrl = 'http://localhost:5002/api/Screen';
+  private readonly apiUrl = `${API_BASE_URL}/screen`;
 
   constructor(private http: HttpClient) {}
 
@@ -19,15 +20,15 @@ export class ScreenService {
     return this.http.get<Screen>(`${this.apiUrl}/${id}`);
   }
 
-  create(screen: Screen): Observable<Screen> {
+  create(screen: SaveScreenRequest): Observable<Screen> {
     return this.http.post<Screen>(this.apiUrl, screen);
   }
 
-  update(id: number, screen: Screen): Observable<any> {
-    return this.http.put(`${this.apiUrl}/${id}`, screen);
+  update(id: number, screen: SaveScreenRequest): Observable<Screen> {
+    return this.http.put<Screen>(`${this.apiUrl}/${id}`, screen);
   }
 
-  delete(id: number): Observable<any> {
-    return this.http.delete(`${this.apiUrl}/${id}`);
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 }

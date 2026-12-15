@@ -3,23 +3,16 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background-image: url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=2070&auto=format&fit=crop');
-  background-size: cover;
-  background-position: center;
+  padding: 24px;
+  background: var(--bg-dark);
   position: relative;
-  font-family: 'Inter', sans-serif;
 }
 
-/* Dark overlay for background image */
 .login-wrapper::before {
   content: '';
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(15, 23, 42, 0.7); /* slate-900 with opacity */
-  backdrop-filter: blur(5px);
+  inset: 0;
+  background: #191314;
 }
 
 .login-card {
@@ -30,23 +23,34 @@
   padding: 40px;
   border-radius: 20px;
   text-align: center;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
 }
 
 .glass {
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
 }
 
 .brand-logo {
-  font-size: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 22px;
   font-weight: 800;
   color: white;
   margin-bottom: 30px;
-  display: inline-block;
   transition: transform 0.3s;
+}
+
+.brand-mark {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 15px;
 }
 
 .brand-logo:hover {
@@ -54,9 +58,7 @@
 }
 
 .brand {
-  background: linear-gradient(to right, #818cf8, #c084fc);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: #fff;
 }
 
 .welcome-text {
@@ -95,8 +97,8 @@
 }
 
 .role-toggle button.active {
-  background: rgba(99, 102, 241, 0.2);
-  color: #c7d2fe;
+  background: var(--primary);
+  color: #fff;
   box-shadow: 0 4px 6px rgba(0,0,0,0.1);
 }
 
@@ -127,17 +129,9 @@
   align-items: center;
 }
 
-.input-wrapper .icon {
-  position: absolute;
-  left: 15px;
-  font-style: normal;
-  font-size: 16px;
-  opacity: 0.6;
-}
-
 .input-wrapper input {
   width: 100%;
-  padding: 14px 15px 14px 45px;
+  padding: 14px 15px;
   background: rgba(0, 0, 0, 0.2);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 12px;
@@ -148,9 +142,9 @@
 
 .input-wrapper input:focus {
   outline: none;
-  border-color: #6366f1;
+  border-color: var(--primary);
   background: rgba(0, 0, 0, 0.3);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+  box-shadow: 0 0 0 3px var(--primary-soft);
 }
 
 .input-wrapper input::placeholder {
@@ -160,7 +154,7 @@
 .login-btn {
   width: 100%;
   padding: 14px;
-  background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+  background: var(--primary);
   color: white;
   border: none;
   border-radius: 12px;
@@ -168,13 +162,11 @@
   font-weight: 600;
   cursor: pointer;
   margin-top: 10px;
-  transition: transform 0.2s, box-shadow 0.2s;
-  box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+  transition: background-color 0.2s ease;
 }
 
 .login-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.6);
+  background: var(--primary-hover);
 }
 
 .login-btn:disabled {
@@ -191,7 +183,7 @@
 }
 
 .register-link a {
-  color: #818cf8;
+  color: #ed7785;
   text-decoration: none;
   font-weight: 600;
   margin-left: 5px;
@@ -199,6 +191,6 @@
 }
 
 .register-link a:hover {
-  color: #c7d2fe;
+  color: #fff;
   text-decoration: underline;
 }

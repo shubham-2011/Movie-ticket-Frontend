@@ -2,7 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, BehaviorSubject } from 'rxjs';
 
-import { AppLocation } from '../models/models';
+import { AppLocation, SaveLocationRequest, Theater } from '../models/models';
+import { API_BASE_URL } from './api-base-url';
 export interface Coordinates { lat: number; lon: number; }
 
 @Injectable({
@@ -10,7 +11,7 @@ export interface Coordinates { lat: number; lon: number; }
 })
 export class LocationService {
 
-   private apiUrl = 'http://localhost:5002/api/location';
+   private readonly apiUrl = `${API_BASE_URL}/location`;
    private currentCitySubject = new BehaviorSubject<string>('Detecting...');
    currentCity$ = this.currentCitySubject.asObservable();
 
@@ -19,8 +20,6 @@ export class LocationService {
 
    private userLocationSubject = new BehaviorSubject<Coordinates | null>(null);
    userLocation$ = this.userLocationSubject.asObservable();
-
-   private geocodeCache = new Map<string, Coordinates>();
 
   constructor(private http: HttpClient) {}
 
@@ -32,12 +31,12 @@ export class LocationService {
     return this.http.get<AppLocation[]>(this.apiUrl);
   }
 
-  create(data: AppLocation): Observable<AppLocation> {
+  create(data: SaveLocationRequest): Observable<AppLocation> {
     return this.http.post<AppLocation>(this.apiUrl, data);
   }
 
-  update(id: number, data: AppLocation): Observable<any> {
-    return this.http.put(`${this.apiUrl}/${id}`, data);
+  update(id: number, data: SaveLocationRequest): Observable<AppLocation> {
+    return this.http.put<AppLocation>(`${this.apiUrl}/${id}`, data);
   }
 
   getCurrentCity(): Promise<string> {
@@ -89,26 +88,8 @@ export class LocationService {
     });
   }
 
-  delete(id: number): Observable<any> {
-    return this.http.delete(`${this.apiUrl}/${id}`);
-  }
-
-  async getCoordinates(address: string): Promise<Coordinates | null> {
-    if (this.geocodeCache.has(address)) {
-      return this.geocodeCache.get(address) || null;
-    }
-    try {
-      const response = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(address)}&format=json&limit=1`);
-      const data = await response.json();
-      if (data && data.length > 0) {
-        const coords = { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
-        this.geocodeCache.set(address, coords);
-        return coords;
-      }
-    } catch(e) {
-      console.error('Geocoding error', e);
-    }
-    return null;
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 
   calculateDistance(coord1: Coordinates, coord2: Coordinates): number {
@@ -122,18 +103,11 @@ export class LocationService {
     return R * c; // Distance in km
   }
 
-  async getTheaterCoordinates(theater: any): Promise<Coordinates | null> {
-    // 1. Use stored coordinates if available
-    if (theater.lat && theater.lng) {
-      return { lat: parseFloat(theater.lat), lon: parseFloat(theater.lng) };
+  getTheaterCoordinates(theater: Theater): Coordinates | null {
+    if (typeof theater.lat !== 'number' || typeof theater.lng !== 'number') {
+      return null;
     }
 
-    // 2. Fallback to geocoding based on address
-    if (theater.location?.location && theater.location?.city) {
-      const address = `${theater.location.location}, ${theater.location.city}`;
-      return await this.getCoordinates(address);
-    }
-
-    return null;
+    return { lat: theater.lat, lon: theater.lng };
   }
 }

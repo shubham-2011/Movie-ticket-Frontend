@@ -45,7 +45,7 @@ import { Router } from '@angular/router';
                   <span class="nearby-badge" *ngIf="theater.isNearby">{{ theater.location?.city }}</span>
                 </div>
                 <p class="location">
-                  📍 {{ theater.location?.location }}, {{ theater.location?.city }}
+                  📍 {{ theater.formattedAddress || theater.location?.location || theater.location?.city }}
                   <span *ngIf="theater.distance !== undefined" class="distance-badge">• {{ theater.distance | number:'1.1-1' }} km away</span>
                 </p>
                 <!-- Earliest Show Display -->
@@ -235,14 +235,14 @@ export class TheatresComponent implements OnInit {
     this.router.navigate(['/theaters', theater.id]);
   }
 
-  async applyFilter() {
+  applyFilter() {
     if (!this.allTheaters.length) return;
 
     const cityLower = this.currentCity.toLowerCase();
     const now = new Date().getTime();
     
-    const processed = await Promise.all(this.allTheaters.map(async t => {
-      const coords = await this.locationService.getTheaterCoordinates(t);
+    const processed = this.allTheaters.map(t => {
+      const coords = this.locationService.getTheaterCoordinates(t);
       let dist = undefined;
       
       if (coords && this.userCoords) {
@@ -265,7 +265,7 @@ export class TheatresComponent implements OnInit {
         earliestShowTime: earliestTime !== Infinity ? earliestTime : null,
         isNearby: t.location?.city?.toLowerCase() !== cityLower
       };
-    }));
+    });
 
     let inCityTheaters = processed.filter(t => !t.isNearby);
     let others = processed.filter(t => t.isNearby);

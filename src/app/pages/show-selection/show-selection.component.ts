@@ -99,13 +99,12 @@ export class ShowSelectionComponent implements OnInit {
     this.filterShows();
   }
 
-  async loadData() {
-    this.showtimeService.getShowtimes().subscribe(async allShows => {
+  loadData() {
+    this.showtimeService.getShowtimes().subscribe(allShows => {
       this.allMovieShows = allShows.filter(s => s.movieId === this.movieId);
-      this.theaterService.getAll().subscribe(async theaters => {
-        // Fetch real coordinates for all theaters
-        for (let t of theaters) {
-          const coords = await this.locationService.getTheaterCoordinates(t);
+      this.theaterService.getAll().subscribe(theaters => {
+        for (const t of theaters) {
+          const coords = this.locationService.getTheaterCoordinates(t);
           if (coords) {
             t.lat = coords.lat;
             t.lng = coords.lon;
@@ -139,7 +138,11 @@ export class ShowSelectionComponent implements OnInit {
       
       // Calculate distance if GPS is active
       let dist = undefined;
-      if (this.gpsActive && this.userLat && this.userLng && t.lat && t.lng) {
+      if (this.gpsActive
+        && this.userLat !== undefined
+        && this.userLng !== undefined
+        && t.lat != null
+        && t.lng != null) {
         dist = this.calculateDistance(this.userLat, this.userLng, t.lat, t.lng);
       }
 
@@ -159,7 +162,7 @@ export class ShowSelectionComponent implements OnInit {
 
     // Apply Sorting
     if (this.sortBy === 'location' && this.gpsActive) {
-      processedTheaters.sort((a, b) => (a.distance || Infinity) - (b.distance || Infinity));
+      processedTheaters.sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));
     } else {
       // Sort by earliest show time
       processedTheaters.sort((a, b) => a.earliestShow - b.earliestShow);

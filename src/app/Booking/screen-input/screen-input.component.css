@@ -1,107 +1,35 @@
-.container {
-  width: 80%;
-  margin: 40px auto;
-  padding: 25px;
-  background: #111827;
-  color: white;
-  border-radius: 16px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+.screen-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
 }
 
-/* Title */
-h2 {
-  text-align: center;
-  margin-bottom: 20px;
-  color: #f43f5e;
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 8px 0 18px;
 }
 
-/* Form */
-.form-group {
-  margin-bottom: 15px;
+.format-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  color: #ffdce2;
+  background: var(--primary-soft);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
-input, select {
-  width: 100%;
-  padding: 12px;
-  border-radius: 8px;
-  border: none;
-  background: #1f2937;
-  color: white;
-  outline: none;
-  transition: 0.3s;
+@media (max-width: 760px) {
+  .filter-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
 }
 
-input:focus, select:focus {
-  border: 1px solid #f43f5e;
-}
-
-/* Buttons */
-.btn-group {
-  display: flex;
-  gap: 10px;
-}
-
-.primary-btn {
-  flex: 1;
-  background: #f43f5e;
-  border-radius: 8px;
-}
-
-.secondary-btn {
-  flex: 1;
-  background: #374151;
-  border-radius: 8px;
-}
-
-button {
-  padding: 12px;
-  border: none;
-  color: white;
-  font-weight: bold;
-  cursor: pointer;
-  transition: 0.3s;
-}
-
-button:hover {
-  opacity: 0.85;
-}
-
-/* Table */
-.table {
-  width: 100%;
-  margin-top: 20px;
-  border-collapse: collapse;
-}
-
-.table th {
-  text-align: left;
-  padding: 10px;
-  background: #1f2937;
-}
-
-.table td {
-  padding: 10px;
-  border-bottom: 1px solid #374151;
-}
-
-/* Action Buttons */
-.edit-btn {
-  background: #3b82f6;
-  margin-right: 5px;
-  padding: 6px 10px;
-  border-radius: 6px;
-}
-
-.delete-btn {
-  background: #ef4444;
-  padding: 6px 10px;
-  border-radius: 6px;
-}
-
-.edit-btn:hover {
-  background: #2563eb;
-}
-
-.delete-btn:hover {
-  background: #dc2626;
+@media (max-width: 560px) {
+  .screen-form-grid {
+    grid-template-columns: 1fr;
+  }
 }

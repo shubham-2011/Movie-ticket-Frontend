@@ -1,23 +1,23 @@
 {
   "format": 1,
   "restore": {
-    "D:\\project Meterial\\Collage project\\movie-ticket\\Movie-Ticket.csproj": {}
+    "D:\\Program\\Projects\\movie\\Movie-ticket-Frontend\\Movie-Ticket.csproj": {}
   },
   "projects": {
-    "D:\\project Meterial\\Collage project\\movie-ticket\\Movie-Ticket.csproj": {
+    "D:\\Program\\Projects\\movie\\Movie-ticket-Frontend\\Movie-Ticket.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\project Meterial\\Collage project\\movie-ticket\\Movie-Ticket.csproj",
+        "projectUniqueName": "D:\\Program\\Projects\\movie\\Movie-ticket-Frontend\\Movie-Ticket.csproj",
         "projectName": "Movie-Ticket",
-        "projectPath": "D:\\project Meterial\\Collage project\\movie-ticket\\Movie-Ticket.csproj",
-        "packagesPath": "C:\\Users\\hp\\.nuget\\packages\\",
-        "outputPath": "D:\\project Meterial\\Collage project\\movie-ticket\\obj\\",
+        "projectPath": "D:\\Program\\Projects\\movie\\Movie-ticket-Frontend\\Movie-Ticket.csproj",
+        "packagesPath": "C:\\Users\\shibh\\.nuget\\packages\\",
+        "outputPath": "D:\\Program\\Projects\\movie\\Movie-ticket-Frontend\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\hp\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\shibh\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -30,6 +30,7 @@
         },
         "frameworks": {
           "net8.0": {
+            "framework": "net8.0",
             "targetAlias": "net8.0",
             "projectReferences": {}
           }
@@ -44,10 +45,11 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "9.0.100"
+        "SdkAnalysisLevel": "11.0.100"
       },
       "frameworks": {
         "net8.0": {
+          "framework": "net8.0",
           "targetAlias": "net8.0",
           "dependencies": {
             "Microsoft.EntityFrameworkCore": {
@@ -76,6 +78,24 @@
           ],
           "assetTargetFallback": true,
           "warn": true,
+          "downloadDependencies": [
+            {
+              "name": "Microsoft.AspNetCore.App.Ref",
+              "version": "[8.0.34, 8.0.34]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Host.win-x64",
+              "version": "[8.0.34, 8.0.34]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Ref",
+              "version": "[8.0.34, 8.0.34]"
+            },
+            {
+              "name": "Microsoft.WindowsDesktop.App.Ref",
+              "version": "[8.0.34, 8.0.34]"
+            }
+          ],
           "frameworkReferences": {
             "Microsoft.AspNetCore.App": {
               "privateAssets": "none"
@@ -84,7 +104,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.101/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.101/PortableRuntimeIdentifierGraph.json"
         }
       }
     }
